@@ -1423,12 +1423,24 @@
       .catch(function(){ toast("Nie udało się dodać posta — spróbuj ponownie.", "error"); });
   }
 
-  function setDayConfirmed(iso, confirmed){
+  function setDayConfirmed(iso, confirmed, auto){
     if (!state.db) return;
     var payload = { date: iso, confirmed: confirmed, confirmedAt: new Date().toISOString(), confirmedBy: state.myName || null };
     state.db.doc("days/" + iso).set(payload)
-      .then(function(){ logHistory(confirmed ? "day_locked" : "day_unlocked", { date: iso }); })
+      .then(function(){
+        logHistory(confirmed ? (auto ? "day_auto_locked" : "day_locked") : "day_unlocked", { date: iso });
+        if (auto) toast("Wszystkie tematy na " + iso + " są odhaczone — dzień zatwierdzony automatycznie.");
+      })
       .catch(function(){ toast("Nie udało się zaktualizować statusu dnia.", "error"); });
+  }
+
+  function checkAutoConfirmDay(iso){
+    if (!state.db || state.readOnly) return;
+    if (state.dayStatus[iso] && state.dayStatus[iso].confirmed) return;
+    var posts = state.postsByDate[iso] || [];
+    if (!posts.length) return;
+    var allDone = posts.every(function(p){ return !!p.done; });
+    if (allDone) setDayConfirmed(iso, true, true);
   }
 
   // ---------- proposals (weekend idea stash) ----------
@@ -2389,6 +2401,7 @@
       }
 
       var locked = !!(state.dayStatus[iso] && state.dayStatus[iso].confirmed);
+      if (!locked) checkAutoConfirmDay(iso);
 
       var keep = {};
       posts.forEach(function(p){ keep[p.id] = true; });
@@ -2582,7 +2595,10 @@
     unpublished: "cofnął(ęła) oznaczenie opublikowania",
     moved: "przeniósł/przeniosła temat",
     day_locked: "zatwierdził(a) dzień",
-    day_unlocked: "cofnął(ęła) zatwierdzenie dnia"
+    day_auto_locked: "dzień zatwierdzony automatycznie (wszystko odhaczone)",
+    day_unlocked: "cofnął(ęła) zatwierdzenie dnia",
+    proposal_created: "dodał(a) propozycję",
+    proposal_deleted: "usunął(ęła) propozycję"
   };
 
   function isAdminUnlocked(){
@@ -2598,7 +2614,7 @@
       detail = " (" + (entry.fieldLabel || entry.field || "") + (entry.value ? ": „" + String(entry.value).slice(0, 60) + "”" : "") + ")";
     } else if (entry.action === "moved") {
       detail = " (" + (entry.fromDate || "?") + (entry.fromTime ? " " + entry.fromTime : "") + " → " + (entry.toDate || "?") + (entry.toTime ? " " + entry.toTime : "") + ")";
-    } else if (entry.action === "day_locked" || entry.action === "day_unlocked") {
+    } else if (entry.action === "day_locked" || entry.action === "day_unlocked" || entry.action === "day_auto_locked") {
       detail = " (" + (entry.date || "") + ")";
     }
     var topicPart = entry.topic ? " — „" + entry.topic + "”" : "";
