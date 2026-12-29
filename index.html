@@ -22,6 +22,23 @@
     --warn:#9a5700;
     --confirmed-bg:#e9f3ec;
     --weekend-bg:#eef2f7;
+    --prop-bg:#f7f0de;
+    --prop-border:#d8c595;
+    --prop-ink:#7a5a12;
+    --prop-card:#fffdf8;
+    --season-winter:#5C7A99;
+    --season-spring:#6f8a5c;
+    --season-summer:#b8893f;
+    --season-autumn:#B97A5E;
+    --season-someday:#8C7AA3;
+    --prio-urgent-bg:#f7dcd6;
+    --prio-urgent-ink:#a3302a;
+    --prio-soon-bg:#f6e6c4;
+    --prio-soon-ink:#835400;
+    --prio-dated-bg:#e3eaf2;
+    --prio-dated-ink:#3f5f80;
+    --prio-someday-bg:#ece6f2;
+    --prio-someday-ink:#66557f;
     --font-display:'Unbounded','Arial Black',sans-serif;
     --font-body:'Mulish',system-ui,-apple-system,'Segoe UI',sans-serif;
     --radius:14px;
@@ -40,6 +57,18 @@
       --warn:#e0a24f;
       --confirmed-bg:#172420;
       --weekend-bg:#151c24;
+      --prop-bg:#1f1b12;
+      --prop-border:#4a3f25;
+      --prop-ink:#dcb866;
+      --prop-card:#26231d;
+      --prio-urgent-bg:#3d1f1b;
+      --prio-urgent-ink:#f2a69c;
+      --prio-soon-bg:#382a12;
+      --prio-soon-ink:#e6b866;
+      --prio-dated-bg:#1c2633;
+      --prio-dated-ink:#9dbbdb;
+      --prio-someday-bg:#27213a;
+      --prio-someday-ink:#c2b3dc;
     }
   }
   :root[data-theme="dark"]{
@@ -55,6 +84,18 @@
     --warn:#e0a24f;
     --confirmed-bg:#172420;
     --weekend-bg:#151c24;
+    --prop-bg:#1f1b12;
+    --prop-border:#4a3f25;
+    --prop-ink:#dcb866;
+    --prop-card:#26231d;
+    --prio-urgent-bg:#3d1f1b;
+    --prio-urgent-ink:#f2a69c;
+    --prio-soon-bg:#382a12;
+    --prio-soon-ink:#e6b866;
+    --prio-dated-bg:#1c2633;
+    --prio-dated-ink:#9dbbdb;
+    --prio-someday-bg:#27213a;
+    --prio-someday-ink:#c2b3dc;
   }
   *{box-sizing:border-box;}
   [hidden]{display:none !important;}
@@ -246,8 +287,97 @@
   .day-col.is-today{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset;}
   .day-col.is-col-drop-target{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset;}
   .day-col.is-weekend{background:var(--weekend-bg);}
-  .day-col.is-proposals{background:var(--surface-2);border-style:dashed;}
-  .proposals-hint{color:var(--text-muted);font-size:11px;line-height:1.4;margin:0 0 2px;}
+  /* ----- Propozycje: ciepły „notatnik z pomysłami”, sekcje w kolorach pór roku, karty wg pilności terminu ----- */
+  .day-col.is-proposals{background:var(--prop-bg);border-color:var(--prop-border);border-style:dashed;}
+  .day-col.is-proposals .weekday{color:var(--prop-ink);}
+  .proposals-hint{color:var(--text-muted);font-size:11px;line-height:1.45;margin:0;}
+  .prop-urgent-chip{
+    font-size:11px;font-weight:800;white-space:nowrap;
+    background:var(--prio-urgent-bg);color:var(--prio-urgent-ink);
+    border-radius:999px;padding:2px 8px;
+  }
+  .prop-legend{display:flex;flex-wrap:wrap;gap:4px;}
+  .prop-legend-item,.prio-badge{
+    font-size:10.5px;font-weight:800;border-radius:999px;padding:2px 8px;white-space:nowrap;
+    background:var(--prio-dated-bg);color:var(--prio-dated-ink);
+  }
+  .prop-legend-item[data-prio="urgent"]{background:var(--prio-urgent-bg);color:var(--prio-urgent-ink);}
+  .prop-legend-item[data-prio="soon"]{background:var(--prio-soon-bg);color:var(--prio-soon-ink);}
+  .prop-legend-item[data-prio="someday"]{background:var(--prio-someday-bg);color:var(--prio-someday-ink);}
+  .proposal-add-row{background:var(--prop-card);border-color:var(--prop-border);}
+
+  .prop-sections{display:flex;flex-direction:column;gap:6px;}
+  .prop-section{
+    --tone:var(--season-someday);
+    border-radius:10px;
+    border-left:3px solid var(--tone);
+    background:color-mix(in srgb, var(--tone) 9%, transparent);
+    padding:4px 6px 6px;
+    display:flex;flex-direction:column;gap:6px;
+    transition:box-shadow 0.15s,opacity 0.15s;
+  }
+  .prop-section.tone-winter{--tone:var(--season-winter);}
+  .prop-section.tone-spring{--tone:var(--season-spring);}
+  .prop-section.tone-summer{--tone:var(--season-summer);}
+  .prop-section.tone-autumn{--tone:var(--season-autumn);}
+  .prop-section.tone-someday{--tone:var(--season-someday);}
+  .prop-section.tone-overdue{--tone:var(--accent);}
+  .prop-section.is-drop-target{box-shadow:0 0 0 2px var(--tone);opacity:1;}
+  .prop-section-head{
+    display:flex;align-items:center;gap:6px;width:100%;
+    background:transparent;border:none;padding:4px 2px;text-align:left;
+    color:color-mix(in srgb, var(--tone) 72%, var(--text));
+  }
+  .prop-section-icon{font-size:12px;line-height:1;}
+  .prop-section-title{
+    font-family:var(--font-display);font-weight:800;font-size:11px;
+    text-transform:uppercase;letter-spacing:0.02em;
+  }
+  .prop-section-sub{font-size:10.5px;font-weight:600;color:var(--text-muted);flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .prop-section-count{
+    margin-left:auto;font-size:10px;font-weight:800;
+    background:var(--tone);color:#fff;border-radius:999px;padding:1px 7px;
+  }
+  .prop-section-count:empty{display:none;}
+  .prop-section-sub + .prop-section-count{margin-left:0;}
+  .prop-section-caret::before{content:"▾";font-size:10px;color:var(--text-muted);}
+  .prop-section.is-collapsed .prop-section-caret::before{content:"▸";}
+  .prop-section.is-collapsed .prop-section-cards{display:none;}
+  .prop-section.is-empty{background:transparent;opacity:0.62;padding-block:0;}
+  .prop-section.is-empty .prop-section-cards,
+  .prop-section.is-empty .prop-section-caret{display:none;}
+  .prop-section.is-empty .prop-section-head{cursor:default;padding-block:3px;}
+  .prop-section-cards{gap:6px;}
+
+  .proposal-card{background:var(--prop-card);box-shadow:inset 3px 0 0 var(--tone, var(--prop-border));padding:9px 10px 8px 13px;gap:6px;}
+  .proposal-card .prio-badge{align-self:flex-start;}
+  .proposal-card[data-prio="urgent"]{border-color:var(--prio-urgent-ink);}
+  .proposal-card[data-prio="urgent"] .prio-badge{background:var(--prio-urgent-bg);color:var(--prio-urgent-ink);}
+  .proposal-card[data-prio="overdue"]{border-color:var(--accent);background:color-mix(in srgb, var(--accent) 6%, var(--prop-card));}
+  .proposal-card[data-prio="overdue"] .prio-badge{background:var(--accent);color:var(--accent-ink);}
+  .proposal-card[data-prio="soon"]{border-color:color-mix(in srgb, var(--prio-soon-ink) 55%, var(--border));}
+  .proposal-card[data-prio="soon"] .prio-badge{background:var(--prio-soon-bg);color:var(--prio-soon-ink);}
+  .proposal-card[data-prio="someday"]{border-style:dashed;}
+
+  .when-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+  .when-month,.when-date{
+    background:var(--surface-2);border:1px solid var(--border);color:var(--text);
+    border-radius:7px;padding:4px 6px;font-size:12px;font-family:var(--font-body);
+    font-variant-numeric:tabular-nums;min-width:0;
+  }
+  .when-row{flex-wrap:nowrap;gap:5px;}
+  .when-month{flex:1 1 auto;min-width:0;font-weight:700;}
+  .when-date-wrap{display:flex;align-items:center;flex:0 0 auto;min-width:0;cursor:pointer;}
+  .when-date{width:106px;padding-inline:3px;font-size:11.5px;color-scheme:light dark;}
+  .when-clear{
+    background:transparent;border:1px solid var(--border);color:var(--text-muted);
+    border-radius:7px;width:22px;height:24px;font-size:10px;flex:0 0 auto;padding:0;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .when-clear:hover{color:var(--accent);border-color:var(--accent);}
+  .when-month:disabled,.when-date:disabled{opacity:0.7;cursor:default;}
+  .day-tabs button.day-tab-proposals{border-color:var(--prop-border);color:var(--prop-ink);background:var(--prop-bg);}
+  .day-tabs button.day-tab-proposals.is-active{background:var(--prop-ink);color:var(--prop-card);border-color:var(--prop-ink);}
   .day-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;}
   .day-head .weekday-wrap{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
   .day-head .weekday{font-family:var(--font-display);font-weight:800;font-size:13px;letter-spacing:-0.01em;text-transform:uppercase;}
@@ -1445,6 +1575,7 @@
 
   // ---------- proposals (weekend idea stash) ----------
 
+  // Wywołanie: patchProposal(klucz, id, pole, wartość) — klucz (np. "id:topic") rozdziela debounce per pole.
   var patchProposal = debounce(function(id, field, value){
     if (!state.db) return;
     var payload = {};
@@ -1455,11 +1586,27 @@
       .catch(function(){ toast("Nie udało się zapisać zmian — spróbuj ponownie.", "error"); });
   }, 500);
 
+  // Termin propozycji: month = "RRRR-MM" lub "" (Kiedyś), dueDate = "RRRR-MM-DD" lub "" (bez konkretnego dnia).
+  function setProposalTerm(id, month, dueDate, topicSnapshot){
+    if (!state.db) return;
+    if (dueDate) month = dueDate.slice(0, 7);
+    var payload = { month: month || "", dueDate: dueDate || "", updatedAt: new Date().toISOString() };
+    state.db.collection("proposals").doc(id).update(payload)
+      .then(function(){
+        logHistory("proposal_term", { postId: id, topic: topicSnapshot || "", value: describeTerm(payload.month, payload.dueDate) });
+      })
+      .catch(function(){ toast("Nie udało się zapisać terminu — spróbuj ponownie.", "error"); });
+  }
+
   function addProposal(fields){
     if (!state.db) return;
+    var dueDate = fields.dueDate || "";
     var payload = {
       topic: fields.topic,
       link: fields.link || "",
+      month: dueDate ? dueDate.slice(0, 7) : (fields.month || ""),
+      dueDate: dueDate,
+      createdBy: state.myName || null,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
       updatedBy: state.myName || null
@@ -1934,9 +2081,182 @@
     return wrap;
   }
 
-  // ---------- proposals column (weekend idea stash) ----------
+  // ---------- proposals column (idea stash, grouped by month) ----------
 
   function proposalsColumnId(){ return "day-proposals"; }
+
+  var MONTHS_NOM = ["styczeń","luty","marzec","kwiecień","maj","czerwiec","lipiec","sierpień","wrzesień","październik","listopad","grudzień"];
+  var MONTHS_GEN_SHORT = ["sty","lut","mar","kwi","maj","cze","lip","sie","wrz","paź","lis","gru"];
+  var SOMEDAY_KEY = "someday";
+  var OVERDUE_KEY = "overdue";
+  var PROPOSALS_COLLAPSED_KEY = "noizz-proposals-collapsed";
+  var URGENT_DAYS = 7;
+  var SOON_DAYS = 21;
+
+  function capitalize(s){ return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+  function currentMonthKey(){ return todayISO().slice(0, 7); }
+  function addMonthsKey(key, n){
+    var y = parseInt(key.slice(0, 4), 10), m = parseInt(key.slice(5, 7), 10) - 1 + n;
+    y += Math.floor(m / 12); m = ((m % 12) + 12) % 12;
+    return y + "-" + pad(m + 1);
+  }
+  function isMonthKey(v){ return /^\d{4}-\d{2}$/.test(v || ""); }
+  function isDateISO(v){ return /^\d{4}-\d{2}-\d{2}$/.test(v || ""); }
+  function monthLabel(key){
+    var m = parseInt(key.slice(5, 7), 10) - 1;
+    return capitalize(MONTHS_NOM[m]) + " " + key.slice(0, 4);
+  }
+  function seasonOf(key){
+    var m = parseInt(key.slice(5, 7), 10);
+    if (m === 12 || m <= 2) return "winter";
+    if (m <= 5) return "spring";
+    if (m <= 8) return "summer";
+    return "autumn";
+  }
+  var SEASON_ICON = { winter: "❄️", spring: "🌱", summer: "☀️", autumn: "🍂" };
+  function fmtDueShort(iso){
+    return parseInt(iso.slice(8, 10), 10) + " " + MONTHS_GEN_SHORT[parseInt(iso.slice(5, 7), 10) - 1];
+  }
+  function daysUntil(iso){
+    var t = new Date(); t.setHours(0,0,0,0);
+    var d = new Date(parseInt(iso.slice(0,4),10), parseInt(iso.slice(5,7),10) - 1, parseInt(iso.slice(8,10),10));
+    return Math.round((d.getTime() - t.getTime()) / 86400000);
+  }
+  function describeTerm(month, dueDate){
+    if (isDateISO(dueDate)) return "na " + fmtDueShort(dueDate) + " " + dueDate.slice(0, 4);
+    if (isMonthKey(month)) return monthLabel(month).toLowerCase();
+    return "kiedyś (bez terminu)";
+  }
+
+  // Karty z samą nazwą miesiąca to ręczne „przegródki” sprzed wbudowanego podziału na miesiące.
+  // Zostają w bazie nietknięte, ale nie wyświetlamy ich jako pomysłów — podział robią teraz sekcje.
+  function isLegacyMonthDivider(p){
+    var t = (p.topic || "").trim().toLowerCase();
+    return !p.link && MONTHS_NOM.indexOf(t) !== -1;
+  }
+
+  function proposalPriority(p){
+    if (isDateISO(p.dueDate)) {
+      var n = daysUntil(p.dueDate);
+      if (n < 0) return { level: "overdue", days: n };
+      if (n <= URGENT_DAYS) return { level: "urgent", days: n };
+      if (n <= SOON_DAYS) return { level: "soon", days: n };
+      return { level: "dated", days: n };
+    }
+    if (isMonthKey(p.month)) return { level: "month" };
+    return { level: "someday" };
+  }
+
+  function proposalSectionKey(p){
+    var month = isDateISO(p.dueDate) ? p.dueDate.slice(0, 7) : (isMonthKey(p.month) ? p.month : "");
+    if (!month) return SOMEDAY_KEY;
+    if (month < currentMonthKey()) return OVERDUE_KEY;
+    return month;
+  }
+
+  function priorityBadgeText(p, prio){
+    if (!isDateISO(p.dueDate)) return "";
+    var when = fmtDueShort(p.dueDate);
+    var n = prio.days;
+    if (prio.level === "overdue") return "⚠️ " + when + " · termin minął";
+    var rel = n === 0 ? "dziś" : n === 1 ? "jutro" : "za " + n + " dni";
+    var icon = prio.level === "urgent" ? "🔥" : prio.level === "soon" ? "⏳" : "📌";
+    return icon + " " + when + " · " + rel;
+  }
+
+  function getCollapsedSections(){
+    try { return JSON.parse(localStorage.getItem(PROPOSALS_COLLAPSED_KEY) || "{}") || {}; } catch (e) { return {}; }
+  }
+  function setSectionCollapsed(key, collapsed){
+    var all = getCollapsedSections();
+    if (collapsed) all[key] = 1; else delete all[key];
+    try { localStorage.setItem(PROPOSALS_COLLAPSED_KEY, JSON.stringify(all)); } catch (e) {}
+  }
+
+  function fillMonthOptions(select, selected){
+    select.innerHTML = "";
+    var opt = document.createElement("option");
+    opt.value = "";
+    opt.textContent = "💭 Kiedyś";
+    select.appendChild(opt);
+    var start = currentMonthKey();
+    var keys = [];
+    for (var i = 0; i <= 12; i++) keys.push(addMonthsKey(start, i));
+    if (isMonthKey(selected) && keys.indexOf(selected) === -1) {
+      keys.push(selected);
+      keys.sort();
+    }
+    keys.forEach(function(k){
+      var o = document.createElement("option");
+      o.value = k;
+      o.textContent = SEASON_ICON[seasonOf(k)] + " " + MONTHS_GEN_SHORT[parseInt(k.slice(5, 7), 10) - 1] + " ’" + k.slice(2, 4);
+      select.appendChild(o);
+    });
+    select.value = isMonthKey(selected) ? selected : "";
+  }
+
+  // Wiersz „Kiedy?”: miesiąc + opcjonalny konkretny dzień. onChange(month, dueDate).
+  function buildWhenRow(opts){
+    var row = document.createElement("div");
+    row.className = "when-row";
+
+    var monthSel = document.createElement("select");
+    monthSel.className = "when-month";
+    monthSel.id = opts.idPrefix + "-month";
+    monthSel.setAttribute("aria-label", "Miesiąc publikacji");
+    fillMonthOptions(monthSel, opts.month);
+    row.appendChild(monthSel);
+
+    var dateWrap = document.createElement("label");
+    dateWrap.className = "when-date-wrap";
+    dateWrap.title = "Konkretny dzień — np. rocznica albo święto, o którym nie można zapomnieć";
+    var dateIn = document.createElement("input");
+    dateIn.type = "date";
+    dateIn.className = "when-date";
+    dateIn.id = opts.idPrefix + "-date";
+    dateIn.setAttribute("aria-label", "Konkretny dzień publikacji (opcjonalnie)");
+    dateIn.value = isDateISO(opts.dueDate) ? opts.dueDate : "";
+    dateWrap.appendChild(dateIn);
+    row.appendChild(dateWrap);
+
+    var clear = document.createElement("button");
+    clear.type = "button";
+    clear.className = "when-clear";
+    clear.textContent = "✕";
+    clear.title = "Usuń konkretny dzień";
+    clear.setAttribute("aria-label", "Usuń konkretny dzień");
+    row.appendChild(clear);
+
+    function syncClear(){ clear.hidden = !dateIn.value; }
+    syncClear();
+
+    if (opts.readOnly) {
+      monthSel.disabled = true; dateIn.disabled = true; clear.hidden = true;
+    }
+
+    monthSel.addEventListener("change", function(){
+      // Zmiana miesiąca na inny niż miesiąc konkretnego dnia kasuje ten dzień.
+      if (dateIn.value && dateIn.value.slice(0, 7) !== monthSel.value) dateIn.value = "";
+      syncClear();
+      opts.onChange(monthSel.value, dateIn.value);
+    });
+    dateIn.addEventListener("change", function(){
+      if (dateIn.value && !isDateISO(dateIn.value)) return;
+      if (dateIn.value) fillMonthOptions(monthSel, dateIn.value.slice(0, 7));
+      syncClear();
+      opts.onChange(monthSel.value, dateIn.value);
+    });
+    clear.addEventListener("click", function(){
+      dateIn.value = "";
+      syncClear();
+      opts.onChange(monthSel.value, "");
+    });
+
+    row._month = monthSel;
+    row._date = dateIn;
+    row._syncClear = syncClear;
+    return row;
+  }
 
   function wireProposalDrag(el, proposal){
     el.draggable = true;
@@ -1950,6 +2270,22 @@
     });
   }
 
+  function applyProposalTermUI(el, p){
+    var prio = proposalPriority(p);
+    el.dataset.prio = prio.level;
+    var badge = el.querySelector(".prio-badge");
+    var text = priorityBadgeText(p, prio);
+    badge.textContent = text;
+    badge.hidden = !text;
+
+    var whenRow = el.querySelector(".when-row");
+    if (whenRow && !whenRow.contains(document.activeElement)) {
+      fillMonthOptions(whenRow._month, isDateISO(p.dueDate) ? p.dueDate.slice(0, 7) : p.month);
+      whenRow._date.value = isDateISO(p.dueDate) ? p.dueDate : "";
+      whenRow._syncClear();
+    }
+  }
+
   function buildProposalCard(proposal){
     var el = document.createElement("div");
     el.className = "card proposal-card";
@@ -1957,17 +2293,22 @@
 
     if (!state.readOnly) wireProposalDrag(el, proposal);
 
+    var badge = document.createElement("span");
+    badge.className = "prio-badge";
+    badge.hidden = true;
+    el.appendChild(badge);
+
     var topic = document.createElement("textarea");
     topic.id = "proposal-topic-" + proposal.id;
     topic.className = "topic-input";
     topic.placeholder = "O czym jest pomysł?";
     topic.setAttribute("aria-label", "Temat propozycji");
-    topic.rows = 2;
+    topic.rows = 1;
     topic.value = proposal.topic || "";
     topic.readOnly = state.readOnly;
     topic.addEventListener("input", function(){
       autoGrow(topic);
-      patchProposal(proposal.id, "topic", topic.value);
+      patchProposal(proposal.id + ":topic", proposal.id, "topic", topic.value);
     });
     autoGrow(topic);
     el.appendChild(topic);
@@ -1994,17 +2335,26 @@
     updateLinkOpen(el, proposal.link, open);
 
     link.addEventListener("input", function(){
-      patchProposal(proposal.id, "link", link.value);
+      patchProposal(proposal.id + ":link", proposal.id, "link", link.value);
       updateLinkOpen(el, link.value, open);
     });
 
     el.appendChild(linkRow);
 
+    el.appendChild(buildWhenRow({
+      idPrefix: "proposal-" + proposal.id,
+      month: isDateISO(proposal.dueDate) ? proposal.dueDate.slice(0, 7) : proposal.month,
+      dueDate: proposal.dueDate,
+      readOnly: state.readOnly,
+      onChange: function(month, dueDate){ setProposalTerm(proposal.id, month, dueDate, topic.value); }
+    }));
+
     var footer = document.createElement("div");
     footer.className = "card-footer";
     var updatedBy = document.createElement("span");
     updatedBy.className = "updated-by";
-    updatedBy.textContent = proposal.updatedBy ? ("Dodał(a): " + proposal.updatedBy) : "";
+    var author = proposal.createdBy || proposal.updatedBy;
+    updatedBy.textContent = author ? ("Dodał(a): " + author) : "";
     footer.appendChild(updatedBy);
 
     if (!state.readOnly) {
@@ -2036,12 +2386,13 @@
     }
     el.appendChild(footer);
 
+    applyProposalTermUI(el, proposal);
     return el;
   }
 
   function buildProposalAddRow(){
     var wrap = document.createElement("form");
-    wrap.className = "add-row";
+    wrap.className = "add-row proposal-add-row";
 
     var topic = document.createElement("textarea");
     topic.id = "add-proposal-topic";
@@ -2069,18 +2420,40 @@
     link.placeholder = "Link do researchu (opcjonalnie)…";
     link.setAttribute("aria-label", "Link do researchu nowej propozycji");
     linkRow.appendChild(link);
+    wrap.appendChild(linkRow);
+
+    var term = { month: "", dueDate: "" };
+    var whenRow = buildWhenRow({
+      idPrefix: "add-proposal",
+      month: "",
+      dueDate: "",
+      readOnly: false,
+      onChange: function(month, dueDate){ term.month = month; term.dueDate = dueDate; }
+    });
+    wrap.appendChild(whenRow);
+
+    var submitRow = document.createElement("div");
+    submitRow.className = "add-submit-row";
+    var hint = document.createElement("span");
+    hint.className = "link-missing";
+    hint.textContent = "Bez daty → trafi do „Kiedyś”.";
+    submitRow.appendChild(hint);
     var submit = document.createElement("button");
     submit.type = "submit";
     submit.textContent = "Dodaj";
-    linkRow.appendChild(submit);
-    wrap.appendChild(linkRow);
+    submitRow.appendChild(submit);
+    wrap.appendChild(submitRow);
 
     wrap.addEventListener("submit", function(e){
       e.preventDefault();
       var value = topic.value.trim();
       if (!value) return;
-      addProposal({ topic: value, link: link.value });
+      addProposal({ topic: value, link: link.value, month: term.month, dueDate: term.dueDate });
       topic.value = ""; link.value = "";
+      term.month = ""; term.dueDate = "";
+      fillMonthOptions(whenRow._month, "");
+      whenRow._date.value = "";
+      whenRow._syncClear();
       autoGrow(topic);
       topic.focus();
     });
@@ -2090,6 +2463,90 @@
     }
 
     return wrap;
+  }
+
+  function sectionMeta(key){
+    if (key === SOMEDAY_KEY) return { title: "Kiedyś", sub: "luźne pomysły bez terminu", icon: "💭", tone: "someday" };
+    if (key === OVERDUE_KEY) return { title: "Zaległe", sub: "minione miesiące", icon: "⚠️", tone: "overdue" };
+    var season = seasonOf(key);
+    return { title: monthLabel(key), sub: key === currentMonthKey() ? "ten miesiąc" : "", icon: SEASON_ICON[season], tone: season };
+  }
+
+  function buildProposalSection(key){
+    var meta = sectionMeta(key);
+    var sec = document.createElement("div");
+    sec.className = "prop-section tone-" + meta.tone;
+    sec.dataset.section = key;
+
+    var head = document.createElement("button");
+    head.type = "button";
+    head.className = "prop-section-head";
+    head.setAttribute("aria-expanded", "true");
+    var icon = document.createElement("span");
+    icon.className = "prop-section-icon";
+    icon.setAttribute("aria-hidden", "true");
+    icon.textContent = meta.icon;
+    head.appendChild(icon);
+    var title = document.createElement("span");
+    title.className = "prop-section-title";
+    title.textContent = meta.title;
+    head.appendChild(title);
+    if (meta.sub) {
+      var sub = document.createElement("span");
+      sub.className = "prop-section-sub";
+      sub.textContent = meta.sub;
+      head.appendChild(sub);
+    }
+    var count = document.createElement("span");
+    count.className = "prop-section-count";
+    head.appendChild(count);
+    var caret = document.createElement("span");
+    caret.className = "prop-section-caret";
+    caret.setAttribute("aria-hidden", "true");
+    head.appendChild(caret);
+    head.addEventListener("click", function(){
+      var collapsed = !sec.classList.contains("is-collapsed");
+      sec.classList.toggle("is-collapsed", collapsed);
+      head.setAttribute("aria-expanded", collapsed ? "false" : "true");
+      setSectionCollapsed(key, collapsed);
+      if (!collapsed) Array.prototype.forEach.call(sec.querySelectorAll(".topic-input"), autoGrow);
+    });
+    sec.appendChild(head);
+
+    var list = document.createElement("div");
+    list.className = "cards prop-section-cards";
+    sec.appendChild(list);
+
+    if (getCollapsedSections()[key]) {
+      sec.classList.add("is-collapsed");
+      head.setAttribute("aria-expanded", "false");
+    }
+
+    // Upuszczenie propozycji na sekcję = przełożenie na ten miesiąc (albo do „Kiedyś”).
+    if (!state.readOnly && key !== OVERDUE_KEY) {
+      sec.addEventListener("dragover", function(e){
+        e.preventDefault();
+        e.dataTransfer.dropEffect = "move";
+        sec.classList.add("is-drop-target");
+      });
+      sec.addEventListener("dragleave", function(e){
+        if (!sec.contains(e.relatedTarget)) sec.classList.remove("is-drop-target");
+      });
+      sec.addEventListener("drop", function(e){
+        e.preventDefault();
+        sec.classList.remove("is-drop-target");
+        var raw = e.dataTransfer.getData("text/plain");
+        if (!raw || raw.indexOf("proposal:") !== 0) return;
+        var id = raw.slice("proposal:".length);
+        var p = (state.proposals || []).filter(function(x){ return x.id === id; })[0];
+        if (!p || proposalSectionKey(p) === key) return;
+        var month = key === SOMEDAY_KEY ? "" : key;
+        var keepDate = isDateISO(p.dueDate) && p.dueDate.slice(0, 7) === month ? p.dueDate : "";
+        setProposalTerm(id, month, keepDate, p.topic || "");
+      });
+    }
+
+    return sec;
   }
 
   function buildProposalsColumn(){
@@ -2104,7 +2561,7 @@
     weekdayWrap.className = "weekday-wrap";
     var weekday = document.createElement("span");
     weekday.className = "weekday";
-    weekday.textContent = "Propozycje";
+    weekday.textContent = "💡 Propozycje";
     weekdayWrap.appendChild(weekday);
     var countBadge = document.createElement("span");
     countBadge.className = "count-badge";
@@ -2112,29 +2569,51 @@
     countBadge.hidden = true;
     weekdayWrap.appendChild(countBadge);
     head.appendChild(weekdayWrap);
+    var urgent = document.createElement("span");
+    urgent.className = "prop-urgent-chip";
+    urgent.id = "proposals-urgent";
+    urgent.hidden = true;
+    head.appendChild(urgent);
     col.appendChild(head);
 
     var hint = document.createElement("p");
     hint.className = "hint proposals-hint";
-    hint.textContent = "Schowek na pomysły na weekend — przeciągnij kartę na Sobotę lub Niedzielę, żeby zaplanować.";
+    hint.textContent = "Ustaw miesiąc albo konkretny dzień (📌) — im bliżej terminu, tym mocniejszy kolor. Przeciągnij kartę na dzień, żeby zaplanować, albo na inny miesiąc, żeby przełożyć.";
     col.appendChild(hint);
 
-    var cards = document.createElement("div");
-    cards.className = "cards";
-    col.appendChild(cards);
+    var legend = document.createElement("div");
+    legend.className = "prop-legend";
+    legend.innerHTML =
+      '<span class="prop-legend-item" data-prio="urgent">🔥 do 7 dni</span>' +
+      '<span class="prop-legend-item" data-prio="soon">⏳ do 3 tyg.</span>' +
+      '<span class="prop-legend-item" data-prio="dated">📌 termin</span>' +
+      '<span class="prop-legend-item" data-prio="someday">💭 kiedyś</span>';
+    col.appendChild(legend);
 
     col.appendChild(buildProposalAddRow());
 
+    var sections = document.createElement("div");
+    sections.className = "prop-sections";
+    col.appendChild(sections);
+
     return col;
+  }
+
+  function proposalSort(a, b){
+    var ad = isDateISO(a.dueDate) ? a.dueDate : "9999";
+    var bd = isDateISO(b.dueDate) ? b.dueDate : "9999";
+    if (ad !== bd) return ad.localeCompare(bd);
+    var am = isMonthKey(a.month) ? a.month : "9999";
+    var bm = isMonthKey(b.month) ? b.month : "9999";
+    if (am !== bm) return am.localeCompare(bm);
+    return (a.createdAt || "").localeCompare(b.createdAt || "");
   }
 
   function reconcileProposals(){
     var col = document.getElementById(proposalsColumnId());
     if (!col) return;
-    var list = col.querySelector(".cards");
-    var items = (state.proposals || []).slice().sort(function(a, b){
-      return (a.createdAt || "").localeCompare(b.createdAt || "");
-    });
+    var wrap = col.querySelector(".prop-sections");
+    var items = (state.proposals || []).filter(function(p){ return !isLegacyMonthDivider(p); }).sort(proposalSort);
 
     var countBadge = document.getElementById("count-proposals");
     if (countBadge) {
@@ -2142,24 +2621,74 @@
       countBadge.hidden = items.length === 0;
     }
 
-    var keep = {};
-    items.forEach(function(p){ keep[p.id] = true; });
-    Array.prototype.slice.call(list.children).forEach(function(child){
-      if (!keep[child.dataset.id]) child.remove();
+    var urgentCount = items.filter(function(p){
+      var l = proposalPriority(p).level;
+      return l === "urgent" || l === "overdue";
+    }).length;
+    var urgentChip = document.getElementById("proposals-urgent");
+    if (urgentChip) {
+      urgentChip.textContent = "🔥 " + urgentCount + (urgentCount === 1 ? " pilna" : " pilne");
+      urgentChip.hidden = urgentCount === 0;
+    }
+    state.proposalsUrgent = urgentCount;
+    var tab = state.tabsByDate && state.tabsByDate["__proposals__"];
+    if (tab) tab.textContent = "💡 Propozycje" + (urgentCount ? " · 🔥" + urgentCount : "");
+
+    // Kolejność sekcji: zaległe → bieżący miesiąc + 12 kolejnych (+ dalsze, jeśli coś tam jest) → Kiedyś.
+    var byKey = {};
+    items.forEach(function(p){
+      var k = proposalSectionKey(p);
+      (byKey[k] = byKey[k] || []).push(p);
+    });
+    var keys = [];
+    if (byKey[OVERDUE_KEY]) keys.push(OVERDUE_KEY);
+    var start = currentMonthKey();
+    for (var i = 0; i <= 12; i++) keys.push(addMonthsKey(start, i));
+    Object.keys(byKey).sort().forEach(function(k){
+      if (isMonthKey(k) && keys.indexOf(k) === -1) keys.push(k);
+    });
+    keys.push(SOMEDAY_KEY);
+
+    var existing = {};
+    Array.prototype.slice.call(wrap.children).forEach(function(sec){
+      if (keys.indexOf(sec.dataset.section) === -1) sec.remove();
+      else existing[sec.dataset.section] = sec;
     });
 
-    items.forEach(function(p, idx){
-      var el = list.querySelector('[data-id="' + p.id + '"]');
-      if (!el) {
-        el = buildProposalCard(p);
-      } else {
-        var topicEl = el.querySelector(".topic-input");
-        if (topicEl && document.activeElement !== topicEl) { topicEl.value = p.topic || ""; autoGrow(topicEl); }
-        var linkEl = el.querySelector(".link-input");
-        if (linkEl && document.activeElement !== linkEl) { linkEl.value = p.link || ""; updateLinkOpen(el, p.link); }
-      }
-      var ref = list.children[idx];
-      if (ref !== el) list.insertBefore(el, ref || null);
+    // Karty przenosimy między sekcjami zamiast budować od nowa — nie gubimy fokusu przy edycji.
+    var cardsById = {};
+    Array.prototype.slice.call(wrap.querySelectorAll(".proposal-card")).forEach(function(c){ cardsById[c.dataset.id] = c; });
+    var keep = {};
+    items.forEach(function(p){ keep[p.id] = true; });
+    Object.keys(cardsById).forEach(function(id){ if (!keep[id]) { cardsById[id].remove(); delete cardsById[id]; } });
+
+    keys.forEach(function(key, idx){
+      var sec = existing[key] || buildProposalSection(key);
+      if (wrap.children[idx] !== sec) wrap.insertBefore(sec, wrap.children[idx] || null);
+      var list = sec.querySelector(".prop-section-cards");
+      var sectionItems = byKey[key] || [];
+      sec.classList.toggle("is-empty", sectionItems.length === 0);
+      sec.querySelector(".prop-section-count").textContent = sectionItems.length ? String(sectionItems.length) : "";
+
+      sectionItems.forEach(function(p, j){
+        var el = cardsById[p.id];
+        if (!el) {
+          el = buildProposalCard(p);
+          cardsById[p.id] = el;
+        } else {
+          var topicEl = el.querySelector(".topic-input");
+          if (topicEl && document.activeElement !== topicEl) { topicEl.value = p.topic || ""; autoGrow(topicEl); }
+          var linkEl = el.querySelector(".link-input");
+          if (linkEl && document.activeElement !== linkEl) { linkEl.value = p.link || ""; updateLinkOpen(el, p.link); }
+          applyProposalTermUI(el, p);
+        }
+        if (list.children[j] !== el) list.insertBefore(el, list.children[j] || null);
+        if (el.dataset.grown !== "1" && el.offsetParent) {
+          var t = el.querySelector(".topic-input");
+          if (t) autoGrow(t);
+          el.dataset.grown = "1";
+        }
+      });
     });
   }
 
@@ -2352,7 +2881,7 @@
     var proposalsBtn = document.createElement("button");
     proposalsBtn.type = "button";
     proposalsBtn.className = "day-tab-proposals";
-    proposalsBtn.textContent = "💡 Propozycje";
+    proposalsBtn.textContent = "💡 Propozycje" + (state.proposalsUrgent ? " · 🔥" + state.proposalsUrgent : "");
     proposalsBtn.addEventListener("click", function(){
       var col = document.getElementById(proposalsColumnId());
       if (col) col.scrollIntoView({ behavior: "smooth", inline: "start", block: "nearest" });
@@ -2598,7 +3127,8 @@
     day_auto_locked: "dzień zatwierdzony automatycznie (wszystko odhaczone)",
     day_unlocked: "cofnął(ęła) zatwierdzenie dnia",
     proposal_created: "dodał(a) propozycję",
-    proposal_deleted: "usunął(ęła) propozycję"
+    proposal_deleted: "usunął(ęła) propozycję",
+    proposal_term: "ustawił(a) termin propozycji"
   };
 
   function isAdminUnlocked(){
@@ -2614,6 +3144,8 @@
       detail = " (" + (entry.fieldLabel || entry.field || "") + (entry.value ? ": „" + String(entry.value).slice(0, 60) + "”" : "") + ")";
     } else if (entry.action === "moved") {
       detail = " (" + (entry.fromDate || "?") + (entry.fromTime ? " " + entry.fromTime : "") + " → " + (entry.toDate || "?") + (entry.toTime ? " " + entry.toTime : "") + ")";
+    } else if (entry.action === "proposal_term") {
+      detail = entry.value ? " (" + entry.value + ")" : "";
     } else if (entry.action === "day_locked" || entry.action === "day_unlocked" || entry.action === "day_auto_locked") {
       detail = " (" + (entry.date || "") + ")";
     }
